@@ -1,0 +1,170 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+    <title>Tracker Habits v2.0</title>
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="theme-color" content="#fcfcfc">
+    <link rel="stylesheet" href="style.css">
+    <link rel="manifest" href="manifest.json">
+    <link rel="apple-touch-icon" href="icon-192.png">
+</head>
+<body>
+    <div class="app-container">
+        <!-- View: Today (Bugun) -->
+        <div id="view-today" class="view active">
+            <header class="app-header">
+                <div class="header-glass-island">
+                    <div class="focus-wrapper">
+                        <span class="focus-icon">🎯</span>
+                        <textarea id="daily-focus" class="focus-input" data-i18n-placeholder="focus_placeholder" oninput="this.style.height='auto';this.style.height=this.scrollHeight+'px';updateDailyFocus(this.value)"></textarea>
+                    </div>
+                    <div id="profile-header-trigger" class="profile-header" onclick="switchTab('settings')">
+                        <!-- Avatar will be injected here -->
+                    </div>
+                    <button id="mini-mode-btn" class="mini-btn" onclick="toggleMiniMode()">🚀</button>
+                </div>
+
+                <div id="stats-dashboard" class="stats-card">
+                    <!-- Insights will be injected here -->
+                </div>
+                
+                <div class="week-strip-wrapper" id="calendar">
+                    <!-- Weekly Calendar will be injected here -->
+                </div>
+            </header>
+
+            <main class="content-area" id="main-content">
+                <!-- Cards will be injected here -->
+            </main>
+            
+            <section class="mood-section full-mode-only">
+                <h3 data-i18n="mood_title">Bugun kayfiyat qanday?</h3>
+                <div class="mood-selector" id="mood-selector"></div>
+                <textarea class="mood-reason-input" data-i18n-placeholder="reason_placeholder" oninput="this.style.height='auto';this.style.height=this.scrollHeight+'px';updateMoodReason(this.value)"></textarea>
+            </section>
+        </div>
+
+        <!-- View: Calendar -->
+        <div id="view-calendar" class="view" style="display: none;">
+            <div class="calendar-container-full">
+                <!-- Injected via JS -->
+            </div>
+        </div>
+
+        <!-- View: Review (Sharh - NEW) -->
+        <div id="view-review" class="view" style="display: none;">
+            <div class="review-toggle-container">
+                <div class="segmented-control glass-tabs">
+                    <div class="segment-option active" id="toggle-weekly" onclick="setReviewPeriod('weekly')" data-i18n="review_weekly">Haftalik</div>
+                    <div class="segment-option" id="toggle-monthly" onclick="setReviewPeriod('monthly')" data-i18n="review_monthly">Oylik</div>
+                </div>
+            </div>
+            <div id="review-content-area">
+                <div id="weekly-review-content">
+                    <!-- Injected via JS -->
+                </div>
+            </div>
+        </div>
+
+        <!-- View: Settings -->
+        <div id="view-settings" class="view" style="display: none;">
+            <div class="card">
+                <h2 data-i18n="settings_title">⚙️ Sozlamalar</h2>
+                
+                <div class="settings-group">
+                    <h4 data-i18n="profile_title">Profil</h4>
+                    <div class="profile-editor">
+                        <div class="avatar-container" onclick="document.getElementById('avatar-input').click()">
+                            <div id="settings-avatar-preview" class="avatar-large"></div>
+                            <div class="avatar-overlay">📸</div>
+                            <input type="file" id="avatar-input" hidden accept="image/*" onchange="handleAvatarUpload(event)">
+                        </div>
+                        <div class="profile-inputs">
+                            <input type="text" id="profile-name" data-i18n-placeholder="user_name" oninput="updateProfile('name', this.value)">
+                            <textarea id="profile-bio" data-i18n-placeholder="user_bio" oninput="updateProfile('bio', this.value)"></textarea>
+                        </div>
+                    </div>
+                </div>
+                <div class="settings-group">
+                    <h4 data-i18n="app_lang">Ilova tili</h4>
+                    <div class="segmented-control">
+                        <div class="segment-option" onclick="changeLanguage('uz')" data-val="uz">O'zbek</div>
+                        <div class="segment-option" onclick="changeLanguage('ru')" data-val="ru">Русский</div>
+                    </div>
+                </div>
+
+                <div class="settings-group">
+                    <h4 data-i18n="app_theme">Mavzu</h4>
+                    <div class="segmented-control">
+                        <div class="segment-option" onclick="changeTheme('light')" data-val="light" data-i18n="theme_light">Kunduzgi</div>
+                        <div class="segment-option" onclick="changeTheme('dark')" data-val="dark" data-i18n="theme_dark">Tungi</div>
+                        <div class="segment-option" onclick="changeTheme('system')" data-val="system" data-i18n="theme_system">Tizim</div>
+                    </div>
+                </div>
+
+                <div class="settings-group">
+                    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px;">
+                        <h4 data-i18n="cat_names" style="margin-bottom: 0;">Bo'lim nomlari</h4>
+                        <button class="add-cat-btn" onclick="addCategory()" data-i18n="add_category"></button>
+                    </div>
+                    <div id="categories-manager">
+                        <!-- Dynamic categories will be injected here -->
+                    </div>
+                </div>
+
+                <div style="margin-top: 20px;">
+                <div style="margin-top: 10px; font-size: 11px; color: #aaa; text-align: center;">ID: <span id="app-version">v2.5 (Aurora)</span></div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Tab Bar -->
+        <nav class="tab-bar">
+            <div class="tab-item active" onclick="switchTab('today')">
+                <div class="tab-icon">📝</div>
+                <span class="tab-label" data-i18n="tab_today">Bugun</span>
+            </div>
+            <div class="tab-item" onclick="switchTab('calendar')">
+                <div class="tab-icon">📅</div>
+                <span class="tab-label" data-i18n="tab_calendar">Kalendar</span>
+            </div>
+            <div class="tab-item" onclick="switchTab('review')">
+                <div class="tab-icon">📊</div>
+                <span class="tab-label" data-i18n="tab_review">Sharh</span>
+            </div>
+            <div class="tab-item" onclick="switchTab('settings')">
+                <div class="tab-icon">⚙️</div>
+                <span class="tab-label" data-i18n="tab_settings">Sozlamalar</span>
+            </div>
+        </nav>
+    </div>
+
+    <script src="script.js?v=3"></script>
+    <script>
+        if ('serviceWorker' in navigator) {
+            window.addEventListener('load', () => {
+                navigator.serviceWorker.register('./sw.js')
+                    .then(reg => {
+                        reg.onupdatefound = () => {
+                            const installingWorker = reg.installing;
+                            installingWorker.onstatechange = () => {
+                                if (installingWorker.state === 'installed') {
+                                    if (navigator.serviceWorker.controller) {
+                                        // New content available
+                                        console.log('New content available; please refresh.');
+                                        if (confirm('Yangi versiya mavjud! Ilova yangilanishi uchun "OK" bosing.')) {
+                                            window.location.reload();
+                                        }
+                                    }
+                                }
+                            };
+                        };
+                    });
+            });
+        }
+    </script>
+</body>
+</html>
